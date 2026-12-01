@@ -100,6 +100,22 @@ const ExprVar *findVar(const Node &N, const ParentMapAnalysis &PMA,
   return static_cast<const ExprVar *>(PMA.upTo(N, Node::NK_ExprVar));
 }
 
+/// \brief Get the expression to resolve definition for.
+///
+/// A quoted attribute name wraps a string in an "AttrName". Step up to the
+/// expression containing that attribute name, so quoted names are resolved
+/// the same way as unquoted ones.
+const Node &findDefinitionExpr(const Node &N, const ParentMapAnalysis &PMA) {
+  if (N.kind() != Node::NK_ExprString)
+    return N;
+  const Node *Name = PMA.query(N);
+  if (!Name || Name->kind() != Node::NK_AttrName)
+    return N;
+  const Node *Up = PMA.upExpr(*Name);
+  assert(Up);
+  return *Up;
+}
+
 const Definition &findVarDefinition(const ExprVar &Var,
                                     const VariableLookupAnalysis &VLA) {
   LookupResult Result = VLA.query(Var);
@@ -394,27 +410,28 @@ void Controller::onDefinition(const TextDocumentPositionParams &Params,
       if (const ExprVar *Var = findInheritVar(N, PM, VLA))
         return defineVar(*Var, VLA, PM, *nixpkgsClient(), URI, TU->src());
 
-      switch (UpExpr.kind()) {
+      const auto &Expr = findDefinitionExpr(UpExpr, PM);
+
+      switch (Expr.kind()) {
       case Node::NK_ExprVar: {
-        const auto &Var = static_cast<const ExprVar &>(UpExpr);
+        const auto &Var = static_cast<const ExprVar &>(Expr);
         return defineVar(Var, VLA, PM, *nixpkgsClient(), URI, TU->src());
       }
       case Node::NK_ExprSelect: {
-        const auto &Sel = static_cast<const ExprSelect &>(UpExpr);
+        const auto &Sel = static_cast<const ExprSelect &>(Expr);
         return defineSelect(Sel, VLA, PM, *nixpkgsClient());
       }
       case Node::NK_ExprAttrs:
         return defineAttrPath(N, PM, OptionsLock, Options);
       case Node::NK_ExprPath: {
-        const auto &Path = static_cast<const ExprPath &>(UpExpr);
+        const auto &Path = static_cast<const ExprPath &>(Expr);
         if (auto Loc = definePath(Path, File))
           return Locations{*Loc};
         return Locations{};
       }
       default:
-        break;
+        return error("unknown node type for definition");
       }
-      return error("unknown node type for definition");
     }()));
   };
   boost::asio::post(Pool, std::move(Action));
