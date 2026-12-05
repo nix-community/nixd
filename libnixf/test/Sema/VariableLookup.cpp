@@ -460,6 +460,21 @@ TEST_F(VLATest, Builtins_Unknown) {
   ASSERT_EQ(Diags[0].fixes().size(), 0);
 }
 
+TEST_F(VLATest, Builtins_Flake) {
+  // https://github.com/nix-community/nixd/issues/762
+  const char *Src = R"([
+    builtins.getFlake
+    builtins.parseFlakeRef
+    builtins.flakeRefToString
+  ])";
+
+  std::shared_ptr<Node> AST = parse(Src, Diags);
+  VariableLookupAnalysis VLA(Diags);
+  VLA.runOnAST(*AST);
+
+  ASSERT_EQ(Diags.size(), 0);
+}
+
 TEST_F(VLATest, PrimOp_Overridden) {
   const char *Src = R"(
   let

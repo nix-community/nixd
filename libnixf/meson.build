@@ -5,6 +5,7 @@ project( 'nixf'
        )
 
 nix_expr = dependency('nix-expr')
+nix_flake = dependency('nix-flake')
 nlohmann_json = dependency('nlohmann_json')
 boost = dependency('boost')
 gtest = dependency('gtest')
