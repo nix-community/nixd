@@ -30,7 +30,7 @@ tokens_kinds_inc = custom_target(
 prim_ops_info_gen = executable(
     'PrimOpsInfo',
     'Basic/PrimOpsInfoGen.cpp',
-    dependencies: [ nix_expr ],
+    dependencies: [ nix_expr, nix_flake ],
     install: false,
 )
 

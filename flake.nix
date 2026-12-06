@@ -37,7 +37,7 @@
             ;
           nixComponents = nixVersions.nixComponents_2_34;
           llvmPackages = llvmPackages_21;
-          nixf = callPackage ./libnixf { inherit (nixComponents) nix-expr; };
+          nixf = callPackage ./libnixf { inherit (nixComponents) nix-expr nix-flake; };
           nixt = callPackage ./libnixt { inherit nixComponents; };
           nixd = callPackage ./nixd {
             inherit nixComponents nixf nixt;
