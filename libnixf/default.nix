@@ -10,6 +10,7 @@
   nlohmann_json,
   python312,
   nix-expr,
+  nix-flake,
 }:
 
 stdenv.mkDerivation {
@@ -44,6 +45,7 @@ stdenv.mkDerivation {
     boost
     nlohmann_json
     nix-expr
+    nix-flake
   ];
 
   meta = {
