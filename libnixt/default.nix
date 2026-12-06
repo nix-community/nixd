@@ -11,7 +11,7 @@
 
 stdenv.mkDerivation {
   pname = "nixt";
-  version = "2.9.4";
+  version = "2.9.5";
 
   src = ../.;
 

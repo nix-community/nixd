@@ -1,7 +1,7 @@
 project( 'nixt'
        , ['c', 'cpp']
        , default_options : ['cpp_std=gnu++20']
-       , version: '2.9.4'
+       , version: '2.9.5'
        )
 
 boost = dependency('boost')

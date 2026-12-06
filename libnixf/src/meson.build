@@ -71,7 +71,7 @@ libnixf = library(
 
 pkgconfig.generate(
     name: 'nixf',
-    version: '2.9.4',
+    version: '2.9.5',
     description: 'libnixf',
     libraries: libnixf
 )
