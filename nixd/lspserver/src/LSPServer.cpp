@@ -60,28 +60,24 @@ bool LSPServer::onCall(llvm::StringRef Method, llvm::json::Value Params,
 bool LSPServer::onReply(llvm::json::Value ID,
                         llvm::Expected<llvm::json::Value> Result) {
   log("<-- reply({0})", ID);
-  std::optional<Callback<llvm::json::Value>> CB;
+  decltype(PendingCalls)::node_type Pending;
 
   if (auto OptI = ID.getAsInteger()) {
     if (LLVM_UNLIKELY(*OptI > INT_MAX))
       throw std::logic_error("jsonrpc: id is too large (> INT_MAX)");
     std::lock_guard<std::mutex> Guard(PendingCallsLock);
-    auto I = static_cast<int>(*OptI);
-    if (PendingCalls.contains(I)) {
-      CB = std::move(PendingCalls[I]);
-      PendingCalls.erase(I);
-    }
+    Pending = PendingCalls.extract(static_cast<int>(*OptI));
   } else {
     throw std::logic_error("jsonrpc: not an integer message ID");
   }
-  if (LLVM_UNLIKELY(!CB)) {
+  if (LLVM_UNLIKELY(Pending.empty())) {
     elog("received a reply with ID {0}, but there was no such call", ID);
     // Ignore this error
     return true;
   }
   // Invoke the callback outside of the critical zone, because we just do not
   // need to lock PendingCalls.
-  (*CB)(std::move(Result));
+  Pending.mapped()(std::move(Result));
   return true;
 }
 
@@ -92,14 +88,12 @@ int LSPServer::bindReply(Callback<llvm::json::Value> CB) {
 
   // Check the limit
   if (PendingCalls.size() > MaxPendingCalls) {
-    auto Begin = PendingCalls.begin();
-    auto [ID, OldestCallback] =
-        std::tuple{Begin->first, std::move(Begin->second)};
-    OldestCallback(
+    auto Oldest = PendingCalls.extract(PendingCalls.begin());
+    const int ID = Oldest.key();
+    Oldest.mapped()(
         error("failed to receive a client reply for request ({0})", ID));
     elog("more than {0} outstanding LSP calls, forgetting about {1}",
          MaxPendingCalls, ID);
-    PendingCalls.erase(Begin);
   }
   return Ret;
 }
