@@ -41,14 +41,17 @@ nix::Value &selectAttrPath(nix::EvalState &State, nix::Value &V,
                            std::vector<nix::Symbol>::const_iterator Begin,
                            std::vector<nix::Symbol>::const_iterator End);
 
-/// \brief Select the option declaration list, \p V,  dive into "submodules".
+/// \brief Select the option declaration list, \p V, dive into "submodules"
+/// If \p SubOptions is set, return a final submodule's sub-options.
 nix::Value selectOptions(nix::EvalState &State, nix::Value &V,
                          std::vector<nix::Symbol>::const_iterator Begin,
-                         std::vector<nix::Symbol>::const_iterator End);
+                         std::vector<nix::Symbol>::const_iterator End,
+                         bool SubOptions);
 
 inline nix::Value selectOptions(nix::EvalState &State, nix::Value &V,
-                                const std::vector<nix::Symbol> &AttrPath) {
-  return selectOptions(State, V, AttrPath.begin(), AttrPath.end());
+                                const std::vector<nix::Symbol> &AttrPath,
+                                bool SubOptions) {
+  return selectOptions(State, V, AttrPath.begin(), AttrPath.end(), SubOptions);
 }
 
 /// \copydoc selectAttrPath

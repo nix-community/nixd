@@ -346,8 +346,11 @@ void AttrSetProvider::onOptionInfo(
       return;
     }
 
+    // Return the option itself, even if it is a submodule, so its type and
+    // description can be shown.
     nix::Value Option = nixt::selectOptions(
-        state(), Nixpkgs, nixt::toSymbols(state().symbols, AttrPath));
+        state(), Nixpkgs, nixt::toSymbols(state().symbols, AttrPath),
+        /*SubOptions=*/false);
 
     OptionInfoResponse R;
 
@@ -368,9 +371,10 @@ void AttrSetProvider::onOptionComplete(
     const AttrPathCompleteParams &Params,
     lspserver::Callback<OptionCompleteResponse> Reply) {
   try {
+    // When completing inside a submodule, step into its sub-options.
     nix::Value Scope = nixt::selectOptions(
-        state(), Nixpkgs, nixt::toSymbols(state().symbols, Params.Scope));
-
+        state(), Nixpkgs, nixt::toSymbols(state().symbols, Params.Scope),
+        /*SubOptions=*/true);
     state().forceValue(Scope, nix::noPos);
 
     if (Scope.type() != nix::ValueType::nAttrs) {
