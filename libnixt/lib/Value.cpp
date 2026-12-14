@@ -154,27 +154,35 @@ nix::Value getSubOptions(nix::EvalState &State, nix::Value &Type) {
   return VResult;
 }
 
+// Try to get sub-options of a value, if it is a submodule.
+nix::Value trySubOptions(nix::EvalState &State, nix::Value &V) {
+  if (nix::Value *SubType = tryGetSubmoduleType(State, V))
+    return getSubOptions(State, *SubType);
+  return V;
+}
+
 } // namespace
 
 nix::Value nixt::selectOptions(nix::EvalState &State, nix::Value &V,
                                std::vector<nix::Symbol>::const_iterator Begin,
-                               std::vector<nix::Symbol>::const_iterator End) {
-  // Always try to mangle the value if it is a submodule
-  if (nix::Value *SubType = tryGetSubmoduleType(State, V))
-    // Invoke getSubOptions on that type, and reset the value to it.
-    V = getSubOptions(State, *SubType);
-
+                               std::vector<nix::Symbol>::const_iterator End,
+                               bool SubOptions) {
+  // At the end of attrpath, return the option itself,
+  // or its sub-options if "SubOptions" is set.
   if (Begin == End)
-    return V;
+    return SubOptions ? trySubOptions(State, V) : V;
 
-  if (isOption(State, V)) {
-    // If currently "V" is an option, it can still be submodules.
+  // More components remain, so step into the submodule's sub-options.
+  nix::Value Current = trySubOptions(State, V);
+
+  if (isOption(State, Current)) {
+    // If currently "Current" is an option, it can still be submodules.
     //
     // e.g. users.users <-- the main option stops at here.
     //      networking.interfaces
     //
     // Take care of such case.
-    nix::Value &Type = selectAttr(State, V, nix::EvalState::s.type);
+    nix::Value &Type = selectAttr(State, Current, nix::EvalState::s.type);
     if (checkField(State, Type, "name", "attrsOf")) {
       nix::Value NestedTypes =
           selectAttr(State, Type, State.symbols.create("nestedTypes"));
@@ -183,12 +191,12 @@ nix::Value nixt::selectOptions(nix::EvalState &State, nix::Value &V,
 
       if (isTypeSubmodule(State, ElemType)) {
         nix::Value ElemOptions = getSubOptions(State, ElemType);
-        return selectOptions(State, ElemOptions, ++Begin, End);
+        return selectOptions(State, ElemOptions, ++Begin, End, SubOptions);
       }
     }
   }
 
   // Otherwise, simply select it.
-  nix::Value &Nested = selectAttr(State, V, *Begin);
-  return selectOptions(State, Nested, ++Begin, End);
+  nix::Value &Nested = selectAttr(State, Current, *Begin);
+  return selectOptions(State, Nested, ++Begin, End, SubOptions);
 }
