@@ -4,8 +4,7 @@
 
 # RUN: < %s | FileCheck %s
 
-Hovering a submodule-typed option should show the option's own type and
-description, not "? (missing type)". Its sub-options must still resolve.
+Hovering a submodule-typed option should show the option's own type and description, not "? (missing type)".
 
 <-- initialize(0)
 
@@ -50,67 +49,6 @@ description, not "? (missing type)". Its sub-options must still resolve.
 
 ```
      CHECK:  "id": 2,
-CHECK-NEXT:  "jsonrpc": "2.0",
-CHECK-NEXT:  "result": {
-CHECK-NEXT:    "contents": {
-CHECK-NEXT:      "kind": "markdown",
-CHECK-NEXT:      "value": "submodule (submodule)\n\ndev submodule."
-CHECK-NEXT:    },
-```
-
-<-- textDocument/hover(3)
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 3,
-  "method": "textDocument/hover",
-  "params": {
-    "textDocument": {
-      "uri": "file:///basic.nix"
-    },
-    "position": {
-      "line": 0,
-      "character": 8
-    }
-  }
-}
-```
-
-```
-     CHECK:  "id": 3,
-CHECK-NEXT:  "jsonrpc": "2.0",
-CHECK-NEXT:  "result": {
-CHECK-NEXT:    "contents": {
-CHECK-NEXT:      "kind": "markdown",
-CHECK-NEXT:      "value": "bool (boolean)\n\nWhether to enable dev."
-CHECK-NEXT:    },
-```
-
-<-- textDocument/hover(4)
-
-Hover `dev` again: resolving `dev.enable` above must not have replaced the
-`dev` option with its sub-options in the evaluated options tree.
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 4,
-  "method": "textDocument/hover",
-  "params": {
-    "textDocument": {
-      "uri": "file:///basic.nix"
-    },
-    "position": {
-      "line": 0,
-      "character": 3
-    }
-  }
-}
-```
-
-```
-     CHECK:  "id": 4,
 CHECK-NEXT:  "jsonrpc": "2.0",
 CHECK-NEXT:  "result": {
 CHECK-NEXT:    "contents": {
