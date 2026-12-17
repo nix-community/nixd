@@ -388,33 +388,40 @@ void Controller::onDefinition(const TextDocumentPositionParams &Params,
       const auto &VLA = *TU->variableLookup();
       const auto &PM = *TU->parentMap();
       const auto &N = *CheckDefault(AST->descend({Pos, Pos}));
-      const auto &UpExpr = *CheckDefault(PM.upExpr(N));
+      const Node *UpExpr = CheckDefault(PM.upExpr(N));
 
       // Special case for inherited names.
       if (const ExprVar *Var = findInheritVar(N, PM, VLA))
         return defineVar(*Var, VLA, PM, *nixpkgsClient(), URI, TU->src());
 
-      switch (UpExpr.kind()) {
+      // A quoted attribute name wraps a string. Use the containing expression
+      // to look it up the same way as an unquoted attribute name.
+      if (UpExpr->kind() == Node::NK_ExprString) {
+        if (const Node *Name = PM.query(*UpExpr);
+            Name && Name->kind() == Node::NK_AttrName)
+          UpExpr = CheckDefault(PM.upExpr(*Name));
+      }
+
+      switch (UpExpr->kind()) {
       case Node::NK_ExprVar: {
-        const auto &Var = static_cast<const ExprVar &>(UpExpr);
+        const auto &Var = static_cast<const ExprVar &>(*UpExpr);
         return defineVar(Var, VLA, PM, *nixpkgsClient(), URI, TU->src());
       }
       case Node::NK_ExprSelect: {
-        const auto &Sel = static_cast<const ExprSelect &>(UpExpr);
+        const auto &Sel = static_cast<const ExprSelect &>(*UpExpr);
         return defineSelect(Sel, VLA, PM, *nixpkgsClient());
       }
       case Node::NK_ExprAttrs:
         return defineAttrPath(N, PM, OptionsLock, Options);
       case Node::NK_ExprPath: {
-        const auto &Path = static_cast<const ExprPath &>(UpExpr);
+        const auto &Path = static_cast<const ExprPath &>(*UpExpr);
         if (auto Loc = definePath(Path, File))
           return Locations{*Loc};
         return Locations{};
       }
       default:
-        break;
+        return Locations{};
       }
-      return error("unknown node type for definition");
     }()));
   };
   boost::asio::post(Pool, std::move(Action));
