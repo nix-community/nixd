@@ -5,6 +5,7 @@
 
 #include "AST.h"
 #include "CheckReturn.h"
+#include "CodeActions/Utils.h"
 #include "Convert.h"
 
 #include "lspserver/Protocol.h"
@@ -219,13 +220,14 @@ class OptionCompletionProvider {
 
   void fillInsertText(CompletionItem &Item, const std::string &Name,
                       const std::string &Value) const {
+    const std::string Key = quoteNixAttrKey(Name);
     if (!ClientSupportSnippet) {
       Item.insertTextFormat = InsertTextFormat::PlainText;
-      Item.insertText = Name + " = " + Value + ";";
+      Item.insertText = Key + " = " + Value + ";";
       return;
     }
     Item.insertTextFormat = InsertTextFormat::Snippet;
-    Item.insertText = Name + " = " +
+    Item.insertText = escapeCharacters({'\\', '$'}, Key) + " = " +
                       "${1:" + escapeCharacters({'\\', '$', '}'}, Value) + "}" +
                       ";";
   }
@@ -269,11 +271,14 @@ public:
     };
     for (const nixd::OptionField &Field : Names.Items) {
       if (!Field.Description) {
+        const std::string Key = quoteNixAttrKey(Field.Name);
         addItem(Items, CompletionItem{
                            .label = Field.Name,
                            .kind = OptionAttrKind,
                            .detail = ModuleOrigin,
-                           .textEdit = MkTextEdit(Field.Name),
+                           // The label is inserted when this is empty.
+                           .insertText = Key == Field.Name ? "" : Key,
+                           .textEdit = MkTextEdit(Key),
                        });
         continue;
       }
