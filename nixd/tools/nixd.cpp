@@ -1,5 +1,6 @@
 #include "nixd-config.h"
 
+#include "lspserver/CommandLine.h"
 #include "lspserver/Connection.h"
 #include "lspserver/Logger.h"
 
@@ -7,7 +8,6 @@
 #include "nixd/Controller/Controller.h"
 
 #include <llvm/ADT/ArrayRef.h>
-#include <llvm/Support/CommandLine.h>
 
 using namespace lspserver;
 using namespace nixd;
@@ -58,8 +58,7 @@ int main(int argc, char *argv[]) {
   });
 
   HideUnrelatedOptions(NixdCatogories);
-  ParseCommandLineOptions(argc, argv, "nixd language server", nullptr,
-                          "NIXD_FLAGS");
+  parseCommandLineOptions(argc, argv, "nixd language server", "NIXD_FLAGS");
 
   if (LitTest) {
     InputStyle = JSONStreamStyle::LitTest;
