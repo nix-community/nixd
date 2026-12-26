@@ -158,16 +158,19 @@ hook -group lsp-filetype-nix global BufSetOption filetype=nix %{
 ```
 
 ### KDE Kate
-Kate with [LSP Client Plugin:](https://docs.kde.org/stable5/en/kate/kate/kate-application-plugin-lspclient.html)
-#### /$HOME/$USER/.config/kate/lspclient/settings.json
+Kate with [LSP Client Plugin](https://docs.kde.org/stable_kf6/en/kate/kate/kate-application-plugin-lspclient.html):
+#### $HOME/.config/kate/lspclient/settings.json
 
 ```jsonc
 {
   "servers": {
     "nix": {
-      "command": ["nixd"],
-      "url": "https://github.com/nix-community/nixd",
-      "highlightingModeRegex": "^Nix$"
+      "servers": {
+        "nixd": {
+          "command": ["nixd"],
+          "url": "https://github.com/nix-community/nixd"
+        }
+      }
     }
   }
 }
