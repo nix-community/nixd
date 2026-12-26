@@ -3,8 +3,8 @@
 #include "nixd/CommandLine/Options.h"
 #include "nixd/Eval/AttrSetProvider.h"
 
-#include <llvm/Support/CommandLine.h>
-#include <lspserver/Connection.h>
+#include "lspserver/CommandLine.h"
+#include "lspserver/Connection.h"
 #include <nixt/InitEval.h>
 
 #include <unistd.h>
@@ -59,7 +59,7 @@ int main(int Argc, const char *Argv[]) {
   });
 
   HideUnrelatedOptions(Catogories);
-  ParseCommandLineOptions(Argc, Argv, "nixd nixpkgs evaluator", nullptr,
+  parseCommandLineOptions(Argc, Argv, "nixd nixpkgs evaluator",
                           "NIXD_NIXPKGS_EVAL_FLAGS");
 
   if (LitTest) {
