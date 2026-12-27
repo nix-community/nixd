@@ -8,6 +8,7 @@
 
 #include <llvm/ADT/ArrayRef.h>
 #include <llvm/Support/CommandLine.h>
+#include <llvm/Support/VirtualFileSystem.h>
 
 using namespace lspserver;
 using namespace nixd;
@@ -59,7 +60,7 @@ int main(int argc, char *argv[]) {
 
   HideUnrelatedOptions(NixdCatogories);
   ParseCommandLineOptions(argc, argv, "nixd language server", nullptr,
-                          "NIXD_FLAGS");
+                          llvm::vfs::getRealFileSystem().get(), "NIXD_FLAGS");
 
   if (LitTest) {
     InputStyle = JSONStreamStyle::LitTest;

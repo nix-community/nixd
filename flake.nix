@@ -31,12 +31,12 @@
         let
           inherit (pkgs)
             nixVersions
-            llvmPackages_21
+            llvmPackages_23
             callPackage
             stdenv
             ;
           nixComponents = nixVersions.nixComponents_2_34;
-          llvmPackages = llvmPackages_21;
+          llvmPackages = llvmPackages_23;
           nixf = callPackage ./libnixf { inherit (nixComponents) nix-expr nix-flake; };
           nixt = callPackage ./libnixt { inherit nixComponents; };
           nixd = callPackage ./nixd {
