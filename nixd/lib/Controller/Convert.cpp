@@ -26,7 +26,13 @@ int nixd::getLSPSeverity(nixf::Diagnostic::DiagnosticKind Kind) {
 
 lspserver::Position nixd::toLSPPosition(llvm::StringRef Code,
                                         const nixf::LexerCursor &P) {
-  return lspserver::offsetToPosition(Code, P.offset());
+  // The lexer already tracked the line and the byte column, so only this line
+  // has to be scanned to convert the column to LSP units.
+  lspserver::Position Pos;
+  Pos.line = static_cast<int>(P.line());
+  Pos.character = static_cast<int>(
+      lspLength(Code.slice(P.offset() - P.column(), P.offset())));
+  return Pos;
 }
 
 nixf::Position nixd::toNixfPosition(const lspserver::Position &P) {

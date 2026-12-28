@@ -36,6 +36,30 @@ CHECK-NEXT:    }
 CHECK-NEXT:  },
 ```
 
+Columns are counted from the start of the line, in UTF-16 code units. `😀` takes
+two units, and four bytes.
+
+```nix file:///multiline.nix
+{
+  # 测试
+  /* 😀测 */ 文本 }
+```
+
+```
+     CHECK:  "code": "parse-unexpected",
+CHECK-NEXT:  "message": "unexpected text (fix available)",
+CHECK-NEXT:  "range": {
+CHECK-NEXT:    "end": {
+CHECK-NEXT:      "character": 14,
+CHECK-NEXT:      "line": 2
+CHECK-NEXT:    },
+CHECK-NEXT:    "start": {
+CHECK-NEXT:      "character": 12,
+CHECK-NEXT:      "line": 2
+CHECK-NEXT:    }
+CHECK-NEXT:  },
+```
+
 ```json
 {"jsonrpc":"2.0","method":"exit"}
 ```

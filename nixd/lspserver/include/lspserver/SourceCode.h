@@ -55,10 +55,6 @@ llvm::Expected<size_t>
 positionToOffset(llvm::StringRef Code, Position P,
                  bool AllowColumnsBeyondLineLength = true);
 
-/// Turn an offset in Code into a [line, column] pair.
-/// The offset must be in range [0, Code.size()].
-Position offsetToPosition(llvm::StringRef Code, size_t Offset);
-
 // Expand range `A` to also contain `B`.
 void unionRanges(Range &A, Range B);
 
