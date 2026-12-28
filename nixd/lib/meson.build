@@ -42,7 +42,6 @@ libnixd_sources = [
     'Eval/AttrSetProvider.cpp',
     'Eval/Launch.cpp',
     'Protocol/AttrSet.cpp',
-    'Protocol/Protocol.cpp',
     'Support/AutoCloseFD.cpp',
     'Support/AutoRemoveShm.cpp',
     'Support/ForkPiped.cpp',
