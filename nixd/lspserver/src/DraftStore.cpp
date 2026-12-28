@@ -9,7 +9,6 @@
 #include "lspserver/DraftStore.h"
 #include "lspserver/Logger.h"
 #include "llvm/ADT/StringExtras.h"
-#include "llvm/Support/VirtualFileSystem.h"
 #include <memory>
 #include <optional>
 
@@ -22,17 +21,7 @@ std::optional<DraftStore::Draft> DraftStore::getDraft(PathRef File) const {
   if (It == Drafts.end())
     return std::nullopt;
 
-  return It->second.D;
-}
-
-std::vector<Path> DraftStore::getActiveFiles() const {
-  std::lock_guard<std::mutex> Lock(Mutex);
-  std::vector<Path> ResultVector;
-
-  for (auto DraftIt = Drafts.begin(); DraftIt != Drafts.end(); DraftIt++)
-    ResultVector.push_back(std::string(DraftIt->getKey()));
-
-  return ResultVector;
+  return It->second;
 }
 
 static void increment(std::string &S) {
@@ -58,15 +47,6 @@ static void increment(std::string &S) {
   }
 }
 
-std::optional<int64_t> DraftStore::decodeVersion(llvm::StringRef Encoded) {
-  int64_t Result;
-  if (llvm::to_integer(Encoded, Result, 10))
-    return Result;
-  if (!Encoded.empty()) // Empty can be e.g. diagnostics on close.
-    elog("unexpected non-numeric version {0}", Encoded);
-  return std::nullopt;
-}
-
 static void updateVersion(DraftStore::Draft &D,
                           llvm::StringRef SpecifiedVersion) {
   if (!SpecifiedVersion.empty()) {
@@ -90,52 +70,15 @@ std::string DraftStore::addDraft(PathRef File, llvm::StringRef Version,
   std::lock_guard<std::mutex> Lock(Mutex);
 
   auto &D = Drafts[File];
-  updateVersion(D.D, Version);
-  std::time(&D.MTime);
-  D.D.Contents = std::make_shared<std::string>(Contents);
-  return D.D.Version;
+  updateVersion(D, Version);
+  D.Contents = std::make_shared<std::string>(Contents);
+  return D.Version;
 }
 
 void DraftStore::removeDraft(PathRef File) {
   std::lock_guard<std::mutex> Lock(Mutex);
 
   Drafts.erase(File);
-}
-
-namespace {
-
-/// A read only MemoryBuffer shares ownership of a ref counted string. The
-/// shared string object must not be modified while an owned by this buffer.
-class SharedStringBuffer : public llvm::MemoryBuffer {
-  const std::shared_ptr<const std::string> BufferContents;
-  const std::string Name;
-
-public:
-  BufferKind getBufferKind() const override {
-    return MemoryBuffer::MemoryBuffer_Malloc;
-  }
-
-  llvm::StringRef getBufferIdentifier() const override { return Name; }
-
-  SharedStringBuffer(std::shared_ptr<const std::string> Data,
-                     llvm::StringRef Name)
-      : BufferContents(std::move(Data)), Name(Name) {
-    assert(BufferContents && "Can't create from empty shared_ptr");
-    MemoryBuffer::init(BufferContents->c_str(),
-                       BufferContents->c_str() + BufferContents->size(),
-                       /*RequiresNullTerminator=*/true);
-  }
-};
-} // namespace
-
-llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> DraftStore::asVFS() const {
-  auto MemFS = llvm::makeIntrusiveRefCnt<llvm::vfs::InMemoryFileSystem>();
-  std::lock_guard<std::mutex> Guard(Mutex);
-  for (const auto &Draft : Drafts)
-    MemFS->addFile(Draft.getKey(), Draft.getValue().MTime,
-                   std::make_unique<SharedStringBuffer>(
-                       Draft.getValue().D.Contents, Draft.getKey()));
-  return MemFS;
 }
 
 } // namespace lspserver
