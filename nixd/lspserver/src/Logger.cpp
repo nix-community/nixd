@@ -13,12 +13,8 @@
 #include <llvm/Support/FormatVariadic.h>
 #include <llvm/Support/raw_ostream.h>
 
-#include <boost/interprocess/sync/named_mutex.hpp>
-#include <boost/interprocess/sync/scoped_lock.hpp>
-
 #include <mutex>
 
-#include <sys/mman.h>
 #include <unistd.h>
 
 namespace lspserver {
@@ -55,7 +51,6 @@ const char *detail::debugType(const char *Filename) {
 
 void StreamLogger::log(Logger::Level Level, const char *Fmt,
                        const llvm::formatv_object_base &Message) {
-  using namespace boost::interprocess;
   if (Level < MinLevel)
     return;
   llvm::sys::TimePoint<> Timestamp = std::chrono::system_clock::now();
