@@ -43,7 +43,6 @@ libnixd_sources = [
     'Eval/Launch.cpp',
     'Protocol/AttrSet.cpp',
     'Support/AutoCloseFD.cpp',
-    'Support/AutoRemoveShm.cpp',
     'Support/ForkPiped.cpp',
     'Support/JSON.cpp',
     'Support/StreamProc.cpp',

@@ -34,10 +34,9 @@ void Controller::actOnDocumentAdd(PathRef File,
     if (!AST) {
       std::lock_guard G(TUsLock);
       publishDiagnostics(File, Version, *Src, Diagnostics);
-      TUs.insert_or_assign(File,
-                           std::make_shared<NixTU>(std::move(Diagnostics),
-                                                   std::move(AST), std::nullopt,
-                                                   /*VLA=*/nullptr, Src));
+      TUs.insert_or_assign(File, std::make_shared<NixTU>(std::move(Diagnostics),
+                                                         std::move(AST),
+                                                         /*VLA=*/nullptr, Src));
       return;
     }
 
@@ -48,9 +47,9 @@ void Controller::actOnDocumentAdd(PathRef File,
 
     {
       std::lock_guard G(TUsLock);
-      TUs.insert_or_assign(
-          File, std::make_shared<NixTU>(std::move(Diagnostics), std::move(AST),
-                                        std::nullopt, std::move(VLA), Src));
+      TUs.insert_or_assign(File, std::make_shared<NixTU>(std::move(Diagnostics),
+                                                         std::move(AST),
+                                                         std::move(VLA), Src));
       return;
     }
   };
