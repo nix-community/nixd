@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Configuration.h"
-#include "EvalClient.h"
 #include "NixTU.h"
 
 #include "lspserver/DraftStore.h"
@@ -21,8 +20,6 @@ public:
   using OptionMapTy = std::map<std::string, std::unique_ptr<AttrSetClientProc>>;
 
 private:
-  std::unique_ptr<OwnedEvalClient> Eval;
-
   // Use this worker for evaluating nixpkgs.
   std::unique_ptr<AttrSetClientProc> NixpkgsEval;
 
@@ -255,8 +252,6 @@ public:
              std::unique_ptr<lspserver::OutboundPort> Out);
 
   ~Controller() override { Pool.join(); }
-
-  bool isReadyToEval() { return Eval && Eval->ready(); }
 };
 
 } // namespace nixd

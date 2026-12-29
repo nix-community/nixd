@@ -10,11 +10,11 @@
 
 #include "Path.h"
 #include "llvm/ADT/StringMap.h"
-#include "llvm/Support/VirtualFileSystem.h"
+#include <cstdint>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
-#include <vector>
 
 namespace lspserver {
 
@@ -33,9 +33,6 @@ public:
   /// For untracked files, a std::nullopt is returned.
   std::optional<Draft> getDraft(PathRef File) const;
 
-  /// \return List of names of the drafts in this store.
-  std::vector<Path> getActiveFiles() const;
-
   /// Replace contents of the draft for \p File with \p Contents.
   /// If version is empty, one will be automatically assigned.
   /// Returns the version.
@@ -45,21 +42,13 @@ public:
   /// Remove the draft from the store.
   void removeDraft(PathRef File);
 
-  llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> asVFS() const;
-
   /// LSP defines file versions as numbers that increase.
   /// treats them as opaque and therefore uses strings instead.
   static std::string encodeVersion(std::optional<int64_t> LSPVersion);
 
-  static std::optional<int64_t> decodeVersion(llvm::StringRef Encoded);
-
 private:
-  struct DraftAndTime {
-    Draft D;
-    std::time_t MTime;
-  };
   mutable std::mutex Mutex;
-  llvm::StringMap<DraftAndTime> Drafts;
+  llvm::StringMap<Draft> Drafts;
 };
 
 } // namespace lspserver

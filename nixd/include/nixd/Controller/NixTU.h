@@ -1,14 +1,13 @@
 #pragma once
 
-#include "nixd/Support/OwnedRegion.h"
-
 #include "nixf/Basic/Diagnostic.h"
 #include "nixf/Basic/Nodes/Basic.h"
 #include "nixf/Sema/ParentMap.h"
 #include "nixf/Sema/VariableLookup.h"
 
 #include <memory>
-#include <optional>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace nixd {
@@ -19,7 +18,6 @@ namespace nixd {
 class NixTU {
   std::vector<nixf::Diagnostic> Diagnostics;
   std::shared_ptr<nixf::Node> AST;
-  std::optional<util::OwnedRegion> ASTByteCode;
   std::unique_ptr<nixf::VariableLookupAnalysis> VLA;
   std::unique_ptr<nixf::ParentMapAnalysis> PMA;
   std::shared_ptr<const std::string> Src;
@@ -28,7 +26,6 @@ public:
   NixTU() = default;
   NixTU(std::vector<nixf::Diagnostic> Diagnostics,
         std::shared_ptr<nixf::Node> AST,
-        std::optional<util::OwnedRegion> ASTByteCode,
         std::unique_ptr<nixf::VariableLookupAnalysis> VLA,
         std::shared_ptr<const std::string> Src);
 
