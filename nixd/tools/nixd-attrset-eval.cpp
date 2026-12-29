@@ -4,6 +4,7 @@
 #include "nixd/Eval/AttrSetProvider.h"
 
 #include <llvm/Support/CommandLine.h>
+#include <llvm/Support/VirtualFileSystem.h>
 #include <lspserver/Connection.h>
 #include <nixt/InitEval.h>
 
@@ -60,6 +61,7 @@ int main(int Argc, const char *Argv[]) {
 
   HideUnrelatedOptions(Catogories);
   ParseCommandLineOptions(Argc, Argv, "nixd nixpkgs evaluator", nullptr,
+                          llvm::vfs::getRealFileSystem().get(),
                           "NIXD_NIXPKGS_EVAL_FLAGS");
 
   if (LitTest) {
