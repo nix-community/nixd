@@ -220,7 +220,7 @@ class OptionCompletionProvider {
 
   void fillInsertText(CompletionItem &Item, const std::string &Name,
                       const std::string &Value) const {
-    const std::string Key = quoteNixAttrKey(Name);
+    std::string Key = quoteNixAttrKey(Name);
     if (!ClientSupportSnippet) {
       Item.insertTextFormat = InsertTextFormat::PlainText;
       Item.insertText = Key + " = " + Value + ";";
