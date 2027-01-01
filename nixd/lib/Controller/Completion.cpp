@@ -271,7 +271,7 @@ public:
     };
     for (const nixd::OptionField &Field : Names.Items) {
       if (!Field.Description) {
-        const std::string Key = quoteNixAttrKey(Field.Name);
+        std::string Key = quoteNixAttrKey(Field.Name);
         addItem(Items, CompletionItem{
                            .label = Field.Name,
                            .kind = OptionAttrKind,
